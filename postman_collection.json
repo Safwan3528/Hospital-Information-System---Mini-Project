@@ -1,0 +1,333 @@
+{
+  "info": {
+    "_postman_id": "hospital-api-collection",
+    "name": "Hospital Patient Management API",
+    "description": "REST API untuk Hospital Patient Management System\nBuilt with Spring Boot 3.5.13\n\nUntuk import ke Postman:\n1. File > Import\n2. Pilih file ini\n3. Semua endpoints siap digunakan",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "hospital-api"
+  },
+  "item": [
+    {
+      "name": "Patient Management",
+      "item": [
+        {
+          "name": "1. CREATE New Patient",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Ahmad\",\n  \"lastName\": \"Bin Hassan\",\n  \"dateOfBirth\": \"1990-05-15\",\n  \"phoneNumber\": \"+60123456789\",\n  \"email\": \"ahmad.hassan@email.com\",\n  \"address\": \"123 Jalan Merdeka, Kuala Lumpur\",\n  \"emergencyContact\": \"Fatimah Binti Ahmad - +60198765432\",\n  \"bloodType\": \"O_POSITIVE\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/patients",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "patients"]
+            },
+            "description": "Create new patient record\n\nResponse: 201 Created\n\nValidation rules:\n- firstName: Required, 2-100 chars\n- lastName: Required, 2-100 chars\n- dateOfBirth: Required, cannot be future\n- phoneNumber: Required, 10-15 digits with + prefix\n- email: Optional, must be valid format\n- emergencyContact: Required\n- bloodType: Required (A+, A-, B+, B-, AB+, AB-, O+, O-)"
+          },
+          "response": []
+        },
+        {
+          "name": "2. CREATE Second Patient",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Siti\",\n  \"lastName\": \"Binti Mohd\",\n  \"dateOfBirth\": \"1992-03-20\",\n  \"phoneNumber\": \"+60187654321\",\n  \"email\": \"siti.mohd@email.com\",\n  \"address\": \"456 Jalan Sultan Ismail, Kuala Lumpur\",\n  \"emergencyContact\": \"Mohd Ali - +60156789012\",\n  \"bloodType\": \"A_POSITIVE\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/patients",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "patients"]
+            },
+            "description": "Create second patient untuk demonstrate pagination dan search"
+          },
+          "response": []
+        },
+        {
+          "name": "3. GET Patient by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/patients/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "patients", "1"]
+            },
+            "description": "Retrieve patient by ID\n\nResponse: 200 OK\n\nJika patient tidak ditemukan: 404 Not Found\nJika patient inactive: 404 Not Found"
+          },
+          "response": []
+        },
+        {
+          "name": "4. LIST All Patients (Pagination)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/patients?page=0&size=10&sort=createdAt,desc",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "patients"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0",
+                  "description": "Page number (0-indexed)"
+                },
+                {
+                  "key": "size",
+                  "value": "10",
+                  "description": "Number of records per page"
+                },
+                {
+                  "key": "sort",
+                  "value": "createdAt,desc",
+                  "description": "Sort field and direction"
+                }
+              ]
+            },
+            "description": "Get all active patients dengan pagination\n\nResponse: 200 OK\nResponse includes:\n- content: array of patients\n- pageNumber: current page\n- totalElements: total records\n- totalPages: total pages\n- isLast: whether this is last page\n- isFirst: whether this is first page"
+          },
+          "response": []
+        },
+        {
+          "name": "5. SEARCH Patients by Name",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/patients/search?q=Ahmad&page=0&size=10",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "patients", "search"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Ahmad",
+                  "description": "Search term (first name or last name)"
+                },
+                {
+                  "key": "page",
+                  "value": "0",
+                  "description": "Page number"
+                },
+                {
+                  "key": "size",
+                  "value": "10",
+                  "description": "Page size"
+                }
+              ]
+            },
+            "description": "Search patients by first name or last name\n\nSearch is case-insensitive dan menggunakan LIKE query\n\nResponse: 200 OK dengan patients yang matching"
+          },
+          "response": []
+        },
+        {
+          "name": "6. UPDATE Patient",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Ahmad\",\n  \"lastName\": \"Bin Hassan\",\n  \"dateOfBirth\": \"1990-05-15\",\n  \"phoneNumber\": \"+60123456789\",\n  \"email\": \"ahmad.newemail@email.com\",\n  \"address\": \"789 Jalan Kuala Lumpur, Federal Territory\",\n  \"emergencyContact\": \"Fatimah Binti Ahmad - +60198765432\",\n  \"bloodType\": \"O_POSITIVE\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/patients/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "patients", "1"]
+            },
+            "description": "Update existing patient record\n\nValidation sama dengan CREATE:\n- Tidak boleh ubah phone number ke nomor yang sudah ada patient lain\n- Tidak boleh ubah email ke email yang sudah ada\n- updatedAt field akan automatic update\n\nResponse: 200 OK dengan updated patient data"
+          },
+          "response": []
+        },
+        {
+          "name": "7. DELETE Patient (Soft Delete)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/patients/2",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "patients", "2"]
+            },
+            "description": "Soft delete patient (mark as inactive)\n\nSoft delete means:\n- Data tidak dihapus sepenuhnya dari database\n- isActive field set ke false\n- Patient tidak akan muncul di list atau search\n- Data preserved untuk audit trail\n\nResponse: 204 No Content (success, no response body)"
+          },
+          "response": []
+        },
+        {
+          "name": "8. SEARCH After Delete",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/patients/search?q=Siti",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "patients", "search"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Siti",
+                  "description": "Search untuk Siti yang sudah di-delete"
+                }
+              ]
+            },
+            "description": "Coba search untuk patient yang sudah di-delete\n\nHarusnya tidak ada result (empty array) karena Siti sudah inactive"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Error Handling Demo",
+      "item": [
+        {
+          "name": "1. Validation Error - Invalid Phone",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Test\",\n  \"lastName\": \"User\",\n  \"dateOfBirth\": \"1990-05-15\",\n  \"phoneNumber\": \"123\",\n  \"email\": \"test@email.com\",\n  \"address\": \"Test Address\",\n  \"emergencyContact\": \"Test Contact\",\n  \"bloodType\": \"O_POSITIVE\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/patients",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "patients"]
+            },
+            "description": "Demo validation error dengan invalid phone number\n\nResponse: 400 Bad Request\nErrorResponse include fieldErrors dengan details:\n- field name\n- error message\n- rejected value"
+          },
+          "response": []
+        },
+        {
+          "name": "2. Validation Error - Invalid Email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Test\",\n  \"lastName\": \"User\",\n  \"dateOfBirth\": \"1990-05-15\",\n  \"phoneNumber\": \"+60123456789\",\n  \"email\": \"invalid-email-format\",\n  \"address\": \"Test Address\",\n  \"emergencyContact\": \"Test Contact\",\n  \"bloodType\": \"O_POSITIVE\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/patients",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "patients"]
+            },
+            "description": "Demo validation error dengan invalid email format\n\nResponse: 400 Bad Request dengan field error untuk email"
+          },
+          "response": []
+        },
+        {
+          "name": "3. Validation Error - Required Fields",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"\",\n  \"lastName\": \"User\",\n  \"dateOfBirth\": \"1990-05-15\",\n  \"phoneNumber\": \"+60123456789\",\n  \"email\": \"test@email.com\",\n  \"address\": \"Test Address\",\n  \"emergencyContact\": \"\",\n  \"bloodType\": \"O_POSITIVE\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/patients",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "patients"]
+            },
+            "description": "Demo validation error untuk required fields yang kosong\n\nResponse: 400 Bad Request dengan multiple field errors"
+          },
+          "response": []
+        },
+        {
+          "name": "4. Not Found Error",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/patients/999",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "patients", "999"]
+            },
+            "description": "Demo 404 Not Found error ketika patient ID tidak ada\n\nResponse: 404 Not Found dengan ErrorResponse"
+          },
+          "response": []
+        },
+        {
+          "name": "5. Duplicate Phone Error",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Duplicate\",\n  \"lastName\": \"Patient\",\n  \"dateOfBirth\": \"1990-05-15\",\n  \"phoneNumber\": \"+60123456789\",\n  \"email\": \"duplicate.patient@email.com\",\n  \"address\": \"Test Address\",\n  \"emergencyContact\": \"Test Contact\",\n  \"bloodType\": \"B_POSITIVE\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/patients",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "patients"]
+            },
+            "description": "Demo 409 Conflict error ketika phone number sudah ada\n\nNote: Gunakan phone number dari patient Ahmad yang sudah dibuat\n\nResponse: 409 Conflict dengan message tentang duplicate phone"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
